@@ -1,0 +1,115 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AL RAHIM 58mm POS SOFTWARE</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f8}header{background:#111;color:white;text-align:center;padding:14px}nav{padding:8px;background:white;display:flex;gap:6px;flex-wrap:wrap}button{padding:9px;border:0;border-radius:6px;background:#1677ff;color:white}input,select{padding:9px;box-sizing:border-box;width:100%;margin:3px 0}main{max-width:1000px;margin:auto;padding:10px}.page{display:none}.active{display:block}.card{background:white;padding:12px;margin:8px 0;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ddd;text-align:left}.right{text-align:right}.receipt{width:80mm;margin:auto;background:white;padding:4mm;box-sizing:border-box}@media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{background:#fff!important;margin:0}header,nav,.noprint,.page:not(.printpage){display:none!important}main{padding:0!important;margin:0!important;max-width:none}.page.printpage{display:block!important}.card{box-shadow:none!important;margin:0!important;padding:0!important}.receipt{width:100%;max-width:190mm;margin:0 auto;padding:8mm;box-sizing:border-box;color:#000;background:#fff;font-size:14px;line-height:1.35}.receipt table{font-size:12px;width:100%}.receipt th,.receipt td{padding:5px 4px;border-bottom:1px solid #000}.receipt h3{font-size:20px}.receipt p{line-height:1.45}.signaturePrint img{max-width:100%;height:100px;object-fit:contain}@page{size:A4 portrait;margin:8mm}}
+.signatureBox{margin-top:12px;padding:10px;border:1px solid #999;border-radius:8px;background:#fff}.signatureHint{font-size:12px;margin:5px 0;color:#555}#signaturePad{display:block;width:100%;height:150px;border:1px dashed #777;background:#fff;touch-action:none;cursor:crosshair}.signaturePrint{margin-top:10px}.signaturePrint img{max-width:100%;height:70px;object-fit:contain}.signLine{height:45px;border-bottom:1px solid #555;margin:4px 20px}</style>
+<header><b>AL RAHIM 58mm POS SOFTWARE</b><br>AL RAHIM VEGETABLES FRUIT</header>
+<nav><button onclick="show('bill')">New Bill</button><button onclick="show('products')">Product Setup</button><button onclick="show('history')">Bill History</button><button onclick="show('statement')">Full Statement</button><button onclick="backup()">Backup</button></nav>
+<main>
+<section id="bill" class="page active"><div class="card"><h3>New Bill</h3>
+Customer <input id="customer" oninput="loadPreviousDue()"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">Mobile<input id="mobile"> Invoice<input id="invoice"> Date<input id="date" type="date"></div><div style="margin-top:8px"><b>Previous Due / আগের বাকি</b><input id="previousDue" type="number" step="0.001" value="0" oninput="render();draft()"><small style="color:#666">কাস্টমারের নাম দিলে আগের বাকি অটো আসবে। বাইরে থেকে থাকা বাকি হলে এখানে লিখতে পারবেন।</small></div>
+<hr>Product Code<input id="pcode" autocomplete="off" list="productCodes" oninput="pickProduct();codeSearch()" onkeydown="ent(event)"><datalist id="productCodes"></datalist><div id="codeSuggestions" class="card" style="display:none;padding:6px;margin:2px 0"></div>Product<input id="pname" onkeydown="ent(event)">Qty<input id="qty" type="number" step="0.001" onkeydown="ent(event)">Rate<input id="rate" type="number" step="0.001" onkeydown="ent(event)"><button onclick="add()">+ Add Product</button>
+<table><thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="items"></tbody></table>
+Discount<input id="discount" type="number" step="0.001" value="0"><br>Paid / আদায়<input id="paid" type="number" step="0.001" value="0">
+<div id="totals"></div><div class="signatureBox"><b>Customer Received / কাস্টমার মাল বুঝে পেয়েছে</b><div class="signatureHint">নিচের ঘরে কাস্টমার আঙুল দিয়ে স্বাক্ষর করতে পারবেন</div><canvas id="signaturePad" width="700" height="220"></canvas><button type="button" onclick="clearSignature()">Clear Signature</button></div><button onclick="save()">Save Bill</button> <button onclick="printDraft()">Print / PDF</button></div></section>
+
+<section id="products" class="page"><div class="card"><h3>Product Setup — Up to 2000 Products</h3>
+<p>সর্বোচ্চ ২০০০টি Product Code রাখা যাবে। Code বা Product Name-এর ১–২টি অক্ষর লিখলেই মিল থাকা পণ্য দেখাবে। Default Rate নিজে আসবে, তবে প্রতিটি বিলের Rate চাইলে যেকোনো সময় পরিবর্তন করা যাবে। Default Rate বদলালেও পুরোনো বিলের Rate বদলাবে না।</p>
+<div style="display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:6px"><input id="pc" placeholder="Code"><input id="pn" placeholder="Product Name"><input id="pu" placeholder="Unit (kg/pcs/box)"><input id="pr" type="number" step="0.001" placeholder="Rate"></div>
+<button onclick="addProduct()">Save / Update Product</button> <input id="psearch" placeholder="Search code or product" oninput="productList()">
+<div id="plist"></div></div></section>
+<section id="history" class="page"><div class="card"><h3>Bill History</h3><div id="hist"></div></div></section>
+<section id="statement" class="page"><div class="card"><h3>Full Customer Statement / কাস্টমারের সম্পূর্ণ হিসাব</h3><label for="cust">কাস্টমার নির্বাচন করুন</label><select id="cust" onchange="statement()"></select><div id="out"></div></div></section>
+</main>
+<script>
+const K='alrahim_full_v5';let db=JSON.parse(localStorage.getItem(K)||'null')||JSON.parse(localStorage.getItem('alrahim_full_v4')||'{"bills":[]}');db.products=db.products||[];db.payments=db.payments||[];db.openingDue=db.openingDue||{};let items=[];
+const $=x=>document.getElementById(x);function saveDB(){localStorage.setItem(K,JSON.stringify(db));}
+function draft(){localStorage.setItem('alrahim_draft',JSON.stringify({items,customer:$('customer').value,mobile:$('mobile').value,invoice:$('invoice').value,date:$('date').value,discount:$('discount').value,paid:$('paid').value,signature:signatureData(),previousDue:$('previousDue').value}));}
+function load(){let d=JSON.parse(localStorage.getItem('alrahim_draft')||'null');if(d){items=d.items||[];['customer','mobile','invoice','date','discount','paid','previousDue'].forEach(k=>{if(d[k]!=null)$(k).value=d[k]})}else newBill();render();productCodes();setTimeout(()=>restoreSignature(d&&d.signature||''),0)}
+function newBill(){items=[];$('customer').value='';$('mobile').value='';$('invoice').value='INV-'+Date.now();$('date').value=new Date().toISOString().slice(0,10);$('discount').value=0;$('paid').value=0;$('previousDue').value=0;if($('pcode'))$('pcode').value='';$('pname').value='';$('qty').value='';$('rate').value='';clearSignature(true);render();draft()}
+function ent(e){if(e.key==='Enter'){e.preventDefault();add()}}
+function pickProduct(){let code=$('pcode').value.trim(),p=db.products.find(x=>x.code.toLowerCase()===code.toLowerCase());if(p){$('pname').value=p.name;$('rate').value=p.rate;$('pname').focus()}}
+function add(){let code=$('pcode').value.trim(),n=$('pname').value.trim(),q=parseFloat($('qty').value),r=parseFloat($('rate').value),p=db.products.find(x=>x.code.toLowerCase()===code.toLowerCase());if(p){n=p.name;if(!isFinite(r))r=+p.rate}if(!n||!isFinite(q)||q<=0||!isFinite(r)||r<0){alert('Product/Code, Qty এবং Rate সঠিক দিন');return}items.push({code:code||(p?p.code:''),name:n,unit:p?p.unit:'',qty:q,rate:r,amount:q*r});$('pcode').value='';$('pname').value='';$('qty').value='';$('rate').value='';render();draft();$('pcode').focus()}
+function addProduct(){
+let code=$('pc').value.trim(),name=$('pn').value.trim(),unit=$('pu').value.trim()||'unit',rate=parseFloat($('pr').value);
+if(!code||!name||!isFinite(rate)||rate<0){alert('Code, Product Name এবং Default Rate দিন');return}
+let p=db.products.find(x=>x.code.toLowerCase()===code.toLowerCase());
+if(!p && db.products.length>=2000){alert('সর্বোচ্চ ২০০০টি Product Code রাখা যাবে।');return}
+if(p){p.name=name;p.unit=unit;p.rate=rate}else db.products.push({code,name,unit,rate});
+saveDB();$('pc').value='';$('pn').value='';$('pu').value='';$('pr').value='';
+productList();productCodes();alert(p?'Product updated':'Product saved');
+}
+function productCodes(){
+$('productCodes').innerHTML=db.products.map(p=>'<option value="'+esc(p.code)+'">'+esc(p.name)+'</option>').join('')
+}
+function codeSearch(){
+let q=($('pcode').value||'').trim().toLowerCase(),box=$('codeSuggestions');
+if(!q){box.style.display='none';box.innerHTML='';return}
+let a=db.products.filter(p=>p.code.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)).slice(0,12);
+if(!a.length){box.style.display='none';return}
+box.style.display='block';
+box.innerHTML=a.map(p=>'<button type="button" style="display:block;width:100%;text-align:left;margin:2px 0;background:#f1f5f9;color:#111" onclick="chooseProduct(\''+esc(p.code).replace(/'/g,"\\'")+'\')"><b>'+esc(p.code)+'</b> — '+esc(p.name)+' — '+(+p.rate).toFixed(3)+' OMR</button>').join('');
+}
+function chooseProduct(code){
+$('pcode').value=code;pickProduct();$('codeSuggestions').style.display='none';$('qty').focus();
+}
+function pickProduct(){
+let q=($('pcode').value||'').trim().toLowerCase();
+let p=db.products.find(x=>x.code.toLowerCase()===q)||db.products.find(x=>x.name.toLowerCase()===q);
+if(p){$('pname').value=p.name;$('rate').value=Number(p.rate).toFixed(3);$('pcode').value=p.code}
+}
+function add(){
+let code=$('pcode').value.trim(),n=$('pname').value.trim(),q=parseFloat($('qty').value),r=parseFloat($('rate').value);
+let p=db.products.find(x=>x.code.toLowerCase()===code.toLowerCase())||db.products.find(x=>x.name.toLowerCase()===code.toLowerCase());
+if(p){n=p.name;if(!isFinite(r))r=+p.rate;code=p.code}
+if(!n||!isFinite(q)||q<=0||!isFinite(r)||r<0){alert('Product/Code, Qty এবং Rate সঠিক দিন');return}
+items.push({code:code,name:n,unit:p?p.unit:'',qty:q,rate:r,amount:q*r});
+$('pcode').value='';$('pname').value='';$('qty').value='';$('rate').value='';
+render();draft();$('pcode').focus();
+}
+function productList(){
+let q=($('psearch').value||'').toLowerCase();
+let a=db.products.filter(p=>p.code.toLowerCase().includes(q)||p.name.toLowerCase().includes(q));
+$('plist').innerHTML='<p><b>'+a.length+'</b> product(s) found — '+db.products.length+'/2000 saved</p><table><tr><th>Code</th><th>Product</th><th>Unit</th><th>Default Rate</th><th></th></tr>'+
+a.map(p=>'<tr><td>'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.unit)+'</td><td>'+(+p.rate).toFixed(3)+'</td><td><button onclick="editProduct(\''+esc(p.code).replace(/'/g,"\\'")+'\')">Edit</button></td></tr>').join('')+'</table>'
+}
+function editProduct(code){
+let p=db.products.find(x=>x.code===code);if(!p)return;
+$('pc').value=p.code;$('pn').value=p.name;$('pu').value=p.unit;$('pr').value=p.rate;
+window.scrollTo(0,0)
+}
+function customerBalance(name){name=(name||'').trim();if(!name)return 0;let opening=+db.openingDue[name]||0;let net=db.bills.filter(x=>x.customer===name).reduce((a,x)=>a+(+x.total||0)-(+x.paid||0),0);return Math.max(0,opening+net)}
+function customerPreviousDue(name){return customerBalance(name)}
+function loadPreviousDue(){let c=$('customer').value.trim();let auto=customerPreviousDue(c);$('previousDue').value=auto.toFixed(3);render();draft()}
+function calculateTotals(){let s=items.reduce((a,x)=>a+(+x.amount||0),0),d=parseFloat($('discount').value)||0,p=parseFloat($('paid').value)||0,prev=Math.max(0,parseFloat($('previousDue').value)||0),t=Math.max(0,s-d),currentDue=Math.max(0,t-p),runningDue=Math.max(0,prev+t-p);return {s,d,p,prev,t,currentDue,runningDue}}
+function render(){let z=calculateTotals();$('items').innerHTML=items.map((x,i)=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+x.rate.toFixed(3)+'</td><td>'+x.amount.toFixed(3)+'</td><td><button onclick="items.splice('+i+',1);render();draft()">X</button></td></tr>').join('');$('totals').innerHTML='<p>Subtotal: '+z.s.toFixed(3)+' OMR<br>Discount: '+z.d.toFixed(3)+'<br><b>Total: '+z.t.toFixed(3)+' OMR</b><br>Paid: '+z.p.toFixed(3)+' OMR<br><b>Current Due: '+z.currentDue.toFixed(3)+' OMR</b><br>Previous Due: '+z.prev.toFixed(3)+' OMR<br><b>Running Due: '+z.runningDue.toFixed(3)+' OMR</b></p>'}
+function save(){if(!items.length)return alert('Product যোগ করুন');let z=calculateTotals(),customer=$('customer').value.trim()||'Cash Customer';let existingBalance=customerBalance(customer);let prev=Math.max(0,z.prev);if(Math.abs(prev-existingBalance)>0.001){let difference=prev-existingBalance;if(difference>0)db.openingDue[customer]=(+db.openingDue[customer]||0)+difference;else db.openingDue[customer]=Math.max(0,(+db.openingDue[customer]||0)+difference)}let bill={id:Date.now()+Math.random(),invoice:$('invoice').value,date:$('date').value,customer,mobile:$('mobile').value,items:items.map(x=>({...x})),subtotal:z.s,discount:z.d,total:z.t,paid:z.p,due:z.currentDue,previousDue:prev,runningDue:z.runningDue,signature:signatureData()};db.bills.push(bill);saveDB();alert('Bill Saved');newBill()}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active','printpage'));$(id).classList.add('active');if(id==='history')history();if(id==='statement')fill();if(id==='products')productList();productCodes()}
+function history(){$('hist').innerHTML=db.bills.slice().reverse().map(b=>{let prev=+b.previousDue||0,net=Math.max(0,prev+(+b.total||0)-(+b.paid||0));return '<div class="card"><b>'+esc(b.invoice)+'</b> — '+esc(b.customer)+' — '+b.date+'<br>Total '+(+b.total||0).toFixed(3)+' | Paid '+(+b.paid||0).toFixed(3)+' | Current Due '+(+b.due||0).toFixed(3)+' | Running Due '+net.toFixed(3)+' <button onclick="full(\''+b.id+'\')">Full Bill</button></div>'}).join('')||'No bills'}
+function full(id){let b=db.bills.find(x=>String(x.id)===id);if(!b)return;show('statement');$('cust').value=String(b.customer||'');statement();$('out').innerHTML=receipt(b,+b.previousDue||0)}
+function normName(x){return String(x??'').replace(/\s+/g,' ').trim().toLowerCase()}
+function fill(){let names=[];db.bills.forEach(b=>{let n=String(b.customer||'').trim();if(n&&!names.some(x=>normName(x)===normName(n)))names.push(n)});Object.keys(db.openingDue||{}).forEach(n=>{if(n&&!names.some(x=>normName(x)===normName(n)))names.push(n)});$('cust').innerHTML='<option value="">Select Customer</option>'+names.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');statement()}
+function statement(){
+ let c=String($('cust').value||'').trim();if(!c){$('out').innerHTML='<p>কাস্টমারের নাম নির্বাচন করুন।</p>';return}
+ let key=Object.keys(db.openingDue||{}).find(n=>normName(n)===normName(c));let opening=key?Math.max(0,+db.openingDue[key]||0):0;
+ let bills=db.bills.filter(b=>normName(b.customer)===normName(c)).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.id||0)-Number(b.id||0));
+ let balance=opening,rows='',cards='';
+ if(opening)rows+='<tr><td colspan="5"><b>Opening / আগের বাকি</b></td><td><b>'+opening.toFixed(3)+'</b></td></tr>';
+ bills.forEach((b,i)=>{
+  let total=Number(b.total)||0,paid=Number(b.paid)||0,prev=Number.isFinite(Number(b.previousDue))?Math.max(0,Number(b.previousDue)):balance;
+  let currentDue=Math.max(0,total-paid);balance=Math.max(0,prev+total-paid);
+  rows+='<tr><td>'+esc(b.date||'')+'</td><td>'+esc(b.invoice||'')+'</td><td>'+total.toFixed(3)+'</td><td>'+paid.toFixed(3)+'</td><td>'+currentDue.toFixed(3)+'</td><td><b>'+balance.toFixed(3)+'</b></td></tr>';
+  let products=Array.isArray(b.items)?b.items:(Array.isArray(b.products)?b.products:[]);
+  let productRows=products.length?'<table><tr><th>Product / পণ্য</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+products.map(x=>'<tr><td>'+esc(x.name||x.product||'')+'</td><td>'+esc(x.qty??x.quantity??'')+'</td><td>'+(Number(x.rate??x.price)||0).toFixed(3)+'</td><td>'+(Number(x.amount)||((Number(x.qty??x.quantity)||0)*(Number(x.rate??x.price)||0))).toFixed(3)+'</td></tr>').join('')+'</table>':'<p>এই বিলের পণ্যের বিস্তারিত সংরক্ষিত নেই।</p>';
+  cards+='<details class="card" style="margin-top:10px" open><summary style="font-weight:bold;cursor:pointer">'+esc(b.date||'তারিখ নেই')+' — Invoice '+esc(b.invoice||'—')+' — Total '+total.toFixed(3)+' OMR</summary><div style="overflow-x:auto">'+productRows+'</div><p><b>Subtotal:</b> '+(Number(b.subtotal)||total).toFixed(3)+' OMR<br><b>Discount:</b> '+(Number(b.discount)||0).toFixed(3)+' OMR<br><b>Total:</b> '+total.toFixed(3)+' OMR<br><b>Paid / জমা:</b> '+paid.toFixed(3)+' OMR<br><b>Current Due / বর্তমান বিলের বাকি:</b> '+currentDue.toFixed(3)+' OMR<br><b>Previous Due / আগের বাকি:</b> '+prev.toFixed(3)+' OMR<br><b>Running Due / মোট বাকি:</b> '+balance.toFixed(3)+' OMR</p>'+(b.signature?'<p>✓ Customer signature saved</p>':'<p>স্বাক্ষর সংরক্ষিত নেই</p>')+'<button onclick="full(\''+String(b.id).replace(/'/g,'\\\'')+'\')">Full Bill / সম্পূর্ণ বিল</button> <button onclick="printBill(\''+String(b.id).replace(/'/g,'\\\'')+'\')">Print / PDF</button></details>';
+ });
+ $('out').innerHTML='<div class="card"><b>Customer / কাস্টমার:</b> '+esc(c)+'<br><b>Opening Due / আগের বাকি:</b> '+opening.toFixed(3)+' OMR</div><h4>Bill Summary / বিলের সারাংশ</h4><div style="overflow-x:auto"><table><tr><th>Date</th><th>Invoice</th><th>Bill</th><th>Paid</th><th>Current Due</th><th>Running Due</th></tr>'+rows+'</table></div><h4>Bill Details / প্রতিটি বিলের বিস্তারিত</h4>'+(bills.length?cards:'<p>এই কাস্টমারের কোনো বিল পাওয়া যায়নি।</p>')+'<h3>Total Outstanding / মোট বকেয়া: '+balance.toFixed(3)+' OMR</h3>';
+}
+function signatureHTML(data){return data?'<div class="signaturePrint"><b>Customer Received / কাস্টমার মাল বুঝে পেয়েছে</b><br><img src="'+data+'"><div class="signLine"></div></div>':'<div class="signaturePrint"><b>Customer Received / কাস্টমার মাল বুঝে পেয়েছে</b><div class="signLine"></div></div>'}
+function receipt(b,old){let prev=Number.isFinite(+old)?+old:(+b.previousDue||0),running=Math.max(0,prev+(+b.total||0)-(+b.paid||0));let rows=b.items.map(x=>'<tr><td>'+esc(x.code||'')+'</td><td>'+esc(x.name)+'</td><td>'+x.qty+(x.unit?' '+esc(x.unit):'')+'</td><td>'+x.rate.toFixed(3)+'</td><td>'+x.amount.toFixed(3)+'</td></tr>').join('');return '<div class="receipt"><div style="text-align:center"><b style="font-size:18px">AL RAHIM VEGETABLES FRUIT</b><br><small style="font-size:13px">AHmed sumaid said al trad</small><br>CR No: 1607694<br>Jalan Bani Voisan Gedim Karba<br>79444825 / 99855928</div><hr><b>Invoice:</b> '+esc(b.invoice)+'<br><b>Date:</b> '+esc(b.date)+'<br><b>Customer:</b> '+esc(b.customer)+'<br><b>Mobile:</b> '+esc(b.mobile||'')+'<table><tr><th>Code</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rows+'</table><p>Subtotal: '+(+b.subtotal||0).toFixed(3)+' OMR<br>Discount: '+(+b.discount||0).toFixed(3)+' OMR<br><b>Total: '+(+b.total||0).toFixed(3)+' OMR</b><br>Paid: '+(+b.paid||0).toFixed(3)+' OMR<br>Current Due: '+Math.max(0,+b.total||0-(+b.paid||0)).toFixed(3)+' OMR<br>Previous Due: '+prev.toFixed(3)+' OMR<br><b>Running Due: '+running.toFixed(3)+' OMR</b></p><hr>'+signatureHTML(b.signature||'')+'<div style="text-align:center">Thank you</div><button class="noprint" onclick="printBill(\''+b.id+'\')">Print / PDF Full Bill</button></div>'}
+function printBill(id){let b=db.bills.find(x=>String(x.id)===id);if(!b)return;let old=+b.previousDue||0;$('out').innerHTML=receipt(b,old);$('statement').classList.add('printpage');window.print();setTimeout(()=>{$('statement').classList.remove('printpage')},500)}
+function printDraft(){let z=calculateTotals(),b={id:'draft',invoice:$('invoice').value,date:$('date').value,customer:$('customer').value||'Cash Customer',mobile:$('mobile').value,items,subtotal:z.s,discount:z.d,total:z.t,paid:z.p,due:z.currentDue,previousDue:z.prev,runningDue:z.runningDue,signature:signatureData()};$('bill').innerHTML='<div class="receipt">'+receipt(b,z.prev).replace('<button class="noprint" onclick="printBill(\'draft\')">Print / PDF Full Bill</button>','')+'</div>';$('bill').classList.add('printpage');window.print();setTimeout(()=>location.reload(),500)}
+let sigDrawing=false,sigHasInk=false,sigCtx=null;function initSignature(){let c=$('signaturePad');if(!c)return;sigCtx=c.getContext('2d');sigCtx.lineWidth=3;sigCtx.lineCap='round';c.addEventListener('pointerdown',e=>{sigDrawing=true;sigHasInk=true;let r=c.getBoundingClientRect();sigCtx.beginPath();sigCtx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!sigDrawing)return;let r=c.getBoundingClientRect();sigCtx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);sigCtx.stroke()});c.addEventListener('pointerup',()=>{sigDrawing=false;draft()});c.addEventListener('pointercancel',()=>sigDrawing=false)}function clearSignature(skipDraft){let c=$('signaturePad');if(!c||!sigCtx)return;sigCtx.clearRect(0,0,c.width,c.height);sigHasInk=false;if(!skipDraft)draft()}function signatureData(){let c=$('signaturePad');return c&&sigHasInk?c.toDataURL('image/png'):''}function restoreSignature(data){let c=$('signaturePad');if(!c||!sigCtx)return;if(!data){clearSignature(true);return}let im=new Image();im.onload=()=>{sigCtx.clearRect(0,0,c.width,c.height);sigCtx.drawImage(im,0,0,c.width,c.height);sigHasInk=true};im.src=data}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='AL_RAHIM_BACKUP.json';a.click()}
+function esc(x){return String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+['customer','mobile','invoice','date','discount','paid','previousDue'].forEach(k=>$(k).addEventListener('input',()=>{render();draft()}));window.addEventListener('load',()=>initSignature());load();
+</script></html>
